@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block title %}Your Cart — ShopNest{% endblock %}
+
+{% block extra_css %}
+<style>
+  .page-title{font-family:'Playfair Display',serif;font-size:2rem;margin-bottom:2rem;}
+  .cart-layout{display:grid;grid-template-columns:1fr 320px;gap:2rem;}
+  .cart-item{display:flex;gap:1rem;align-items:center;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:1rem;margin-bottom:1rem;}
+  .cart-item img{width:80px;height:80px;object-fit:cover;border-radius:8px;background:var(--surface2);}
+  .cart-item-info{flex:1;}
+  .cart-item-name{font-weight:700;margin-bottom:.3rem;}
+  .cart-item-price{color:var(--accent);font-weight:600;}
+  .cart-item-qty{color:var(--muted);font-size:.85rem;}
+  .cart-item-remove{background:none;border:none;color:var(--muted);cursor:pointer;font-size:1.2rem;transition:.2s;padding:.4rem;}
+  .cart-item-remove:hover{color:#e53e3e;}
+  .summary-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:1.5rem;height:fit-content;position:sticky;top:80px;}
+  .summary-card h3{font-family:'Playfair Display',serif;font-size:1.3rem;margin-bottom:1.5rem;}
+  .summary-row{display:flex;justify-content:space-between;margin-bottom:1rem;font-size:.9rem;color:var(--muted);}
+  .summary-total{display:flex;justify-content:space-between;font-size:1.2rem;font-weight:800;color:var(--text);padding-top:1rem;border-top:1px solid var(--border);margin-top:1rem;}
+  .checkout-btn{width:100%;background:var(--accent);color:#000;border:none;padding:1rem;border-radius:10px;font-size:1rem;font-weight:800;cursor:pointer;margin-top:1.5rem;font-family:inherit;transition:.2s;}
+  .checkout-btn:hover{background:var(--accent2);color:#fff;}
+  .empty-cart{text-align:center;padding:5rem 2rem;color:var(--muted);}
+  .empty-cart .icon{font-size:4rem;margin-bottom:1rem;}
+  @media(max-width:700px){.cart-layout{grid-template-columns:1fr;}}
+</style>
+{% endblock %}
+
+{% block content %}
+<h1 class="page-title">🛒 Your Cart</h1>
+
+{% if products %}
+<div class="cart-layout">
+  <div>
+    {% for p in products %}
+    <div class="cart-item">
+      {% if p.image_url %}
+        <img src="{{ p.image_url }}" alt="{{ p.name }}" onerror="this.src='https://via.placeholder.com/80x80?text=IMG'"/>
+      {% else %}
+        <div style="width:80px;height:80px;background:var(--surface2);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:2rem;">🛒</div>
+      {% endif %}
+      <div class="cart-item-info">
+        <div class="cart-item-name">{{ p.name }}</div>
+        <div class="cart-item-price">₹{{ "%.2f"|format(p.price) }}</div>
+        <div class="cart-item-qty">Qty: {{ p.qty }} · Subtotal: ₹{{ "%.2f"|format(p.subtotal) }}</div>
+      </div>
+      <form method="POST" action="/cart/remove/{{ p._id }}" style="display:inline">
+        <button class="cart-item-remove" title="Remove">🗑</button>
+      </form>
+    </div>
+    {% endfor %}
+  </div>
+  <div>
+    <div class="summary-card">
+      <h3>Order Summary</h3>
+      {% for p in products %}
+      <div class="summary-row">
+        <span>{{ p.name }} ×{{ p.qty }}</span>
+        <span>₹{{ "%.2f"|format(p.subtotal) }}</span>
+      </div>
+      {% endfor %}
+      <div class="summary-total">
+        <span>Total</span>
+        <span style="color:var(--accent)">₹{{ "%.2f"|format(total) }}</span>
+      </div>
+      <button class="checkout-btn" onclick="alert('Checkout coming soon!')">Proceed to Checkout →</button>
+      <p style="text-align:center;font-size:.78rem;color:var(--muted);margin-top:1rem;">Secure checkout powered by ShopNest</p>
+    </div>
+  </div>
+</div>
+{% else %}
+<div class="empty-cart">
+  <div class="icon">🛒</div>
+  <h3>Your cart is empty</h3>
+  <p style="margin-bottom:1.5rem;">Add some products to get started</p>
+  <a href="/" class="btn btn-primary">Continue Shopping</a>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>{% if mode == 'add' %}Add{% else %}Edit{% endif %} Product — ShopNest Admin</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <style>
+    :root{
+      --bg:#07080a;
+      --surface:#10141a;
+      --surface2:#181e26;
+      --border:#1e2530;
+      --accent:#3b82f6;
+      --text:#e8edf5;
+      --muted:#6b7890;
+      --danger:#e53e3e;
+      --success:#38a169;
+    }
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+    body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;min-height:100vh;padding:2rem;}
+    .page-wrap{max-width:680px;margin:0 auto;}
+    .back-link{display:inline-flex;align-items:center;gap:.5rem;color:var(--muted);font-size:.88rem;margin-bottom:1.5rem;text-decoration:none;transition:.2s;}
+    .back-link:hover{color:var(--accent);}
+    h1{font-family:'Playfair Display',serif;font-size:1.8rem;margin-bottom:.4rem;}
+    .sub{color:var(--muted);font-size:.9rem;margin-bottom:2rem;}
+    .form-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:2rem;}
+    .form-row{display:grid;grid-template-columns:1fr 1fr;gap:1rem;}
+    .form-group{margin-bottom:1.3rem;}
+    label{display:block;font-size:.8rem;font-weight:700;color:var(--muted);margin-bottom:.4rem;text-transform:uppercase;letter-spacing:.5px;}
+    input,textarea,select{width:100%;background:var(--surface2);border:1px solid var(--border);color:var(--text);padding:.75rem 1rem;border-radius:8px;font-size:.95rem;font-family:inherit;transition:.2s;}
+    input:focus,textarea:focus,select:focus{outline:none;border-color:var(--accent);}
+    textarea{resize:vertical;min-height:100px;}
+    .preview-img{width:100%;height:160px;object-fit:cover;border-radius:8px;background:var(--surface2);margin-top:.5rem;border:1px solid var(--border);}
+    .btn-row{display:flex;gap:1rem;margin-top:1.5rem;}
+    .btn{padding:.75rem 1.5rem;border-radius:8px;font-size:.95rem;font-weight:700;cursor:pointer;border:none;font-family:inherit;transition:.2s;text-decoration:none;display:inline-flex;align-items:center;gap:.4rem;}
+    .btn-primary{background:var(--accent);color:#fff;}
+    .btn-primary:hover{opacity:.9;}
+    .btn-outline{background:transparent;color:var(--text);border:1px solid var(--border);}
+    .btn-outline:hover{border-color:var(--accent);color:var(--accent);}
+    .flash{padding:.7rem 1rem;border-radius:8px;font-size:.88rem;font-weight:500;margin-bottom:1rem;}
+    .flash.error{background:#2d1010;border:1px solid var(--danger);color:#fc8181;}
+    .flash.success{background:#0d2d1a;border:1px solid var(--success);color:#68d391;}
+    @media(max-width:600px){.form-row{grid-template-columns:1fr;}}
+  </style>
+</head>
+<body>
+<div class="page-wrap">
+  <a href="/admin" class="back-link">← Back to Dashboard</a>
+  <h1>{% if mode == 'add' %}Add New Product{% else %}Edit Product{% endif %}</h1>
+  <p class="sub">{% if mode == 'add' %}Fill in the details to add a new product to the store{% else %}Update the product information below{% endif %}</p>
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% for cat, msg in messages %}
+      <div class="flash {{ cat }}">{{ msg }}</div>
+    {% endfor %}
+  {% endwith %}
+
+  <div class="form-card">
+    <form method="POST">
+      <div class="form-group">
+        <label>Product Name *</label>
+        {# FIX: Use (product or {}).get() pattern via conditional to safely access None product #}
+        <input type="text" name="name" placeholder="e.g. Wireless Headphones" required
+               value="{{ product.name if product else '' }}"/>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>Price (₹) *</label>
+          <input type="number" name="price" step="0.01" min="0" placeholder="999.00" required
+                 value="{{ product.price if product else '' }}"/>
+        </div>
+        <div class="form-group">
+          <label>Stock Quantity</label>
+          <input type="number" name="stock" min="0" placeholder="50"
+                 value="{{ product.stock if product else '' }}"/>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Category</label>
+        <input type="text" name="category" placeholder="e.g. Electronics, Clothing, Books"
+               value="{{ product.category if product else '' }}"/>
+      </div>
+
+      <div class="form-group">
+        <label>Description</label>
+        {# FIX: textarea value must go between tags, not in value attribute #}
+        <textarea name="description" placeholder="Describe the product…">{{ product.description if product else '' }}</textarea>
+      </div>
+
+      <div class="form-group">
+        <label>Image URL</label>
+        <input type="url" name="image_url" id="imageUrl"
+               placeholder="https://example.com/image.jpg"
+               value="{{ product.image_url if product else '' }}"
+               oninput="previewImage(this.value)"/>
+        {# FIX: always render the img tag; JS controls visibility; avoids Jinja rendering errors #}
+        <img id="imgPreview" class="preview-img"
+             src="{{ product.image_url if product else '' }}"
+             style="display:none;"
+             onerror="this.style.display='none';"/>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn btn-primary" type="submit">
+          {% if mode == 'add' %}➕ Add Product{% else %}💾 Save Changes{% endif %}
+        </button>
+        <a href="/admin" class="btn btn-outline">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+  function previewImage(url) {
+    const img = document.getElementById('imgPreview');
+    if (url && url.trim() !== '') {
+      img.src = url;
+      img.style.display = 'block';
+      img.onerror = () => img.style.display = 'none';
+    } else {
+      img.style.display = 'none';
+    }
+  }
+
+  // On page load: show preview if image_url already set (edit mode)
+  document.addEventListener('DOMContentLoaded', () => {
+    const url = document.getElementById('imageUrl').value.trim();
+    if (url) previewImage(url);
+  });
+</script>
+</body>
+</html>

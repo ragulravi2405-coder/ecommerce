@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Users — ShopNest Admin</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <style>
+    :root{--bg:#07080a;--surface:#10141a;--surface2:#181e26;--border:#1e2530;--accent:#3b82f6;--text:#e8edf5;--muted:#6b7890;}
+    *{box-sizing:border-box;margin:0;padding:0;}
+    body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;padding:2rem;}
+    .page-wrap{max-width:900px;margin:0 auto;}
+    .back-link{display:inline-flex;align-items:center;gap:.5rem;color:var(--muted);font-size:.88rem;margin-bottom:1.5rem;text-decoration:none;}
+    .back-link:hover{color:var(--accent);}
+    h1{font-family:'Playfair Display',serif;font-size:1.8rem;margin-bottom:2rem;}
+    .table-wrap{background:var(--surface);border:1px solid var(--border);border-radius:14px;overflow:hidden;}
+    table{width:100%;border-collapse:collapse;}
+    th{background:var(--surface2);font-size:.78rem;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);padding:.85rem 1rem;text-align:left;}
+    td{padding:.85rem 1rem;font-size:.9rem;border-top:1px solid var(--border);}
+    tr:hover td{background:rgba(255,255,255,.02);}
+    .avatar{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--accent),#1d4ed8);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.85rem;}
+  </style>
+</head>
+<body>
+<div class="page-wrap">
+  <a href="/admin" class="back-link">← Back to Dashboard</a>
+  <h1>👥 Registered Users</h1>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Avatar</th>
+          <th>Name</th>
+          <th>Email</th>
+          <th>Joined</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for u in users %}
+        <tr>
+          <td><div class="avatar">{{ u.name[0]|upper }}</div></td>
+          <td><strong>{{ u.name }}</strong></td>
+          <td style="color:var(--muted)">{{ u.email }}</td>
+          <td style="color:var(--muted);font-size:.82rem">{{ u.created_at.strftime('%d %b %Y') if u.created_at else '—' }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="4" style="text-align:center;padding:2rem;color:var(--muted);">No users registered yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+</body>
+</html>
